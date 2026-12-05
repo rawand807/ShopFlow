@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Une erreur est survenue – ShopFlow</title></head>
+<body>
+<main id="content" class="container page narrow">
+    <div class="empty">
+        <p class="error-code">500</p>
+        <h1>Une erreur est survenue</h1>
+        <p th:text="${message != null and message != ''} ? ${message} : 'Un problème est survenu de notre côté. Réessayez dans un instant.'">Un problème est survenu de notre côté. Réessayez dans un instant.</p>
+        <a class="btn" th:href="@{/}">Retour à l'accueil</a>
+    </div>
+</main>
+</body>
+</html>

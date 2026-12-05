@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Commandes – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Commandes</h1>
+    <nav th:replace="~{fragments/cards :: adminNav('orders')}"></nav>
+
+    <div class="filter-tabs">
+        <a th:href="@{/admin/orders}" th:classappend="${status == null} ? 'active'">Toutes</a>
+        <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s.name()})}" th:classappend="${status == s} ? 'active'" th:text="${s.label}">Payée</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Commande</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${result.content}">
+                <td><strong th:text="${o.orderNumber}">ORD-2026-00042</strong></td>
+                <td th:text="${o.customerName}">Sarra</td>
+                <td th:text="${@fmt.date(o.orderDate)}">12/03/2026</td>
+                <td th:text="${@fmt.money(o.total)}">89,90 €</td>
+                <td><span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span></td>
+                <td class="cell-actions"><a th:href="@{/admin/orders/{id}(id=${o.id})}">Ouvrir</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(result.content)}"><td colspan="6" class="muted">Aucune commande.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

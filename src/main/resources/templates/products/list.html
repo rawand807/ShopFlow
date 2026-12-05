@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${currentCategory != null ? currentCategory.name : (q != null ? 'Recherche : ' + q : 'Catalogue')} + ' – ShopFlow'">Catalogue – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a th:href="@{/}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="@{/products}">Catalogue</a>
+        <th:block th:if="${currentCategory != null}">
+            <span aria-hidden="true">/</span>
+            <span th:text="${currentCategory.name}">Bottes</span>
+        </th:block>
+    </nav>
+
+    <div class="catalog">
+        <details class="filters" id="filters-panel" open>
+            <summary class="filters-toggle">Filtres</summary>
+            <form id="filters" th:action="@{/products}" method="get" class="filters-form">
+                <input type="hidden" name="q" th:value="${q}" th:if="${q != null}">
+
+                <fieldset>
+                    <legend>Pointure</legend>
+                    <div class="size-grid">
+                        <label class="size" th:each="s : ${#numbers.sequence(35, 46)}">
+                            <input type="radio" name="size" th:value="${s}" th:checked="${size == s.toString()}">
+                            <span th:text="${s}">42</span>
+                        </label>
+                    </div>
+                    <label class="check small" th:if="${size != null}">
+                        <input type="radio" name="size" value=""> Toutes les pointures
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Catégorie</legend>
+                    <label class="check"><input type="radio" name="category" value="" th:checked="${categoryId == null}"> Toutes</label>
+                    <details class="cat-group" th:each="root : ${categoryTree}"
+                             th:open="${categoryId != null and (categoryId == root.id or #lists.contains(root.children.![id], categoryId))}">
+                        <summary>
+                            <label class="check"><input type="radio" name="category" th:value="${root.id}" th:checked="${categoryId == root.id}"> <span th:text="${root.name}">Bottes</span></label>
+                        </summary>
+                        <label class="check sub" th:each="c : ${root.children}">
+                            <input type="radio" name="category" th:value="${c.id}" th:checked="${categoryId == c.id}"> <span th:text="${c.name}">Chelsea boots</span>
+                        </label>
+                    </details>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Prix</legend>
+                    <div class="price-range">
+                        <input type="number" name="minPrice" min="0" step="1" placeholder="Min" aria-label="Prix minimum" th:value="${minPrice}">
+                        <span>à</span>
+                        <input type="number" name="maxPrice" min="0" step="1" placeholder="Max" aria-label="Prix maximum" th:value="${maxPrice}">
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Note minimale</legend>
+                    <label class="check"><input type="radio" name="rating" value="" th:checked="${rating == 0}"> Toutes</label>
+                    <label class="check"><input type="radio" name="rating" value="4" th:checked="${rating == 4}"> <span th:replace="~{fragments/cards :: stars(4)}"></span> et plus</label>
+                    <label class="check"><input type="radio" name="rating" value="3" th:checked="${rating == 3}"> <span th:replace="~{fragments/cards :: stars(3)}"></span> et plus</label>
+                </fieldset>
+
+                <label class="check promo-check"><input type="checkbox" name="promo" value="true" th:checked="${promo}"> Promotions seulement</label>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn">Appliquer</button>
+                    <a class="link-quiet" th:href="@{/products}">Réinitialiser</a>
+                </div>
+            </form>
+        </details>
+
+        <section class="results" aria-live="polite">
+            <div class="results-head">
+                <div>
+                    <h1 th:text="${currentCategory != null ? currentCategory.name : (q != null ? 'Résultats pour « ' + q + ' »' : 'Toutes les chaussures')}">Toutes les chaussures</h1>
+                    <p class="muted"><span th:text="${result.totalElements}">324</span> modèle(s)<span th:if="${size != null}"> disponibles en pointure <strong th:text="${size}">42</strong></span></p>
+                </div>
+                <label class="sort">
+                    <span>Trier par</span>
+                    <select name="sort" form="filters" data-autosubmit>
+                        <option value="newest" th:selected="${sort == 'newest'}">Nouveautés</option>
+                        <option value="popular" th:selected="${sort == 'popular'}">Popularité</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Prix croissant</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Prix décroissant</option>
+                        <option value="rating" th:selected="${sort == 'rating'}">Mieux notés</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="grid grid-catalog" th:if="${!#lists.isEmpty(result.content)}">
+                <th:block th:each="p : ${result.content}"><div th:replace="~{fragments/cards :: productCard(${p})}"></div></th:block>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(result.content)}">
+                <h2>Aucune paire ne correspond</h2>
+                <p>Essayez une autre pointure, élargissez la fourchette de prix ou retirez un filtre.</p>
+                <a class="btn" th:href="@{/products}">Voir tout le catalogue</a>
+            </div>
+
+            <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

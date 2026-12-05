@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mes adresses – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Mes adresses</h1>
+    <nav th:replace="~{fragments/cards :: accountNav('addresses')}"></nav>
+
+    <div class="two-cols">
+        <section>
+            <p class="muted" th:if="${#lists.isEmpty(addresses)}">Aucune adresse enregistrée.</p>
+            <ul class="address-list address-list-static">
+                <li class="panel" th:each="a : ${addresses}">
+                    <p>
+                        <strong th:text="${a.label != null and a.label != ''} ? ${a.label} : 'Adresse'">Maison</strong>
+                        <span class="tag" th:if="${a.defaultAddress}">Principale</span>
+                    </p>
+                    <p th:text="${a.singleLine}">12 rue des Lilas, 69003 Lyon, France</p>
+                    <div class="row-actions">
+                        <form th:if="${!a.defaultAddress}" th:action="@{/account/addresses/{id}/default(id=${a.id})}" method="post">
+                            <button type="submit" class="link-button">Définir comme principale</button>
+                        </form>
+                        <form th:action="@{/account/addresses/{id}/delete(id=${a.id})}" method="post" data-confirm="Supprimer cette adresse ?">
+                            <button type="submit" class="link-button link-danger">Supprimer</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel">
+            <h2>Nouvelle adresse</h2>
+            <form th:action="@{/account/addresses}" th:object="${addressForm}" method="post" class="stack" novalidate>
+                <label class="field">
+                    <span>Nom de l'adresse (facultatif)</span>
+                    <input type="text" th:field="*{label}" placeholder="Maison, bureau…">
+                </label>
+                <label class="field">
+                    <span>Rue et numéro</span>
+                    <input type="text" th:field="*{street}" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Erreur</small>
+                </label>
+                <div class="field-row">
+                    <label class="field">
+                        <span>Code postal</span>
+                        <input type="text" th:field="*{zipCode}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('zipCode')}" th:errors="*{zipCode}">Erreur</small>
+                    </label>
+                    <label class="field">
+                        <span>Ville</span>
+                        <input type="text" th:field="*{city}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Erreur</small>
+                    </label>
+                </div>
+                <label class="field">
+                    <span>Pays</span>
+                    <input type="text" th:field="*{country}" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}">Erreur</small>
+                </label>
+                <label class="check"><input type="checkbox" th:field="*{defaultAddress}"> En faire mon adresse principale</label>
+                <button type="submit" class="btn">Ajouter l'adresse</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

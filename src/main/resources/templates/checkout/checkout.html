@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Commande – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <ol class="steps" aria-label="Étapes de la commande">
+        <li class="done"><a th:href="@{/cart}">Panier</a></li>
+        <li class="current" aria-current="step">Livraison et paiement</li>
+        <li>Confirmation</li>
+    </ol>
+
+    <div class="cart checkout">
+        <div class="checkout-main">
+            <form id="order-form" th:action="@{/checkout}" method="post">
+                <section class="panel">
+                    <h2>Adresse de livraison</h2>
+                    <p class="muted" th:if="${#lists.isEmpty(addresses)}">Ajoutez une adresse pour continuer.</p>
+                    <div class="address-list">
+                        <label class="address-card" th:each="a, st : ${addresses}">
+                            <input type="radio" name="addressId" th:value="${a.id}" th:checked="${a.defaultAddress or (st.first and !#lists.contains(addresses.![defaultAddress], true))}" required>
+                            <span>
+                                <strong th:text="${a.label != null and a.label != ''} ? ${a.label} : 'Adresse'">Maison</strong>
+                                <span class="tag" th:if="${a.defaultAddress}">Principale</span>
+                                <span class="muted" th:text="${a.singleLine}">12 rue des Lilas, 69003 Lyon, France</span>
+                            </span>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Paiement</h2>
+                    <p class="muted">Simulation : aucune carte n'est demandée et aucun montant n'est réellement débité.</p>
+                    <div class="pay-actions">
+                        <button type="submit" name="action" value="pay" class="btn btn-lg" th:disabled="${#lists.isEmpty(addresses)}">
+                            Payer <span th:text="${@fmt.money(cart.total)}">155,99 €</span>
+                        </button>
+                        <button type="submit" name="action" value="later" class="btn btn-ghost" th:disabled="${#lists.isEmpty(addresses)}">Commander et payer plus tard</button>
+                    </div>
+                </section>
+            </form>
+
+            <details class="panel new-address" th:open="${#lists.isEmpty(addresses) or addressFormInvalid != null}">
+                <summary><h2>Ajouter une adresse</h2></summary>
+                <form th:action="@{/checkout/address}" th:object="${addressForm}" method="post" class="stack" novalidate>
+                    <label class="field">
+                        <span>Nom de l'adresse (facultatif)</span>
+                        <input type="text" th:field="*{label}" placeholder="Maison, bureau…">
+                    </label>
+                    <label class="field">
+                        <span>Rue et numéro</span>
+                        <input type="text" th:field="*{street}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Erreur</small>
+                    </label>
+                    <div class="field-row">
+                        <label class="field">
+                            <span>Code postal</span>
+                            <input type="text" th:field="*{zipCode}" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('zipCode')}" th:errors="*{zipCode}">Erreur</small>
+                        </label>
+                        <label class="field">
+                            <span>Ville</span>
+                            <input type="text" th:field="*{city}" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Erreur</small>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>Pays</span>
+                        <input type="text" th:field="*{country}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}">Erreur</small>
+                    </label>
+                    <label class="check"><input type="checkbox" th:field="*{defaultAddress}"> En faire mon adresse principale</label>
+                    <button type="submit" class="btn btn-ghost">Enregistrer l'adresse</button>
+                </form>
+            </details>
+        </div>
+
+        <aside class="summary" aria-label="Récapitulatif">
+            <h2>Votre commande</h2>
+            <ul class="mini-lines">
+                <li th:each="it : ${cart.items}">
+                    <img th:if="${it.image != null}" th:src="@{${it.image}}" alt="" width="44" height="55">
+                    <span>
+                        <span th:text="${it.productName}">Bottes longues Aurore</span>
+                        <small class="muted" th:text="${it.variantLabel != null ? it.variantLabel + ' · ' : ''} + '× ' + ${it.quantity}">Taille 38 · × 1</small>
+                    </span>
+                    <strong th:text="${@fmt.money(it.lineTotal)}">89,90 €</strong>
+                </li>
+            </ul>
+            <dl class="totals">
+                <div><dt>Sous-total</dt><dd th:text="${@fmt.money(cart.subtotal)}">150,00 €</dd></div>
+                <div class="discount" th:if="${cart.discount.signum() > 0}"><dt>Réduction <small th:text="${cart.couponCode}">CODE</small></dt><dd th:text="'−' + ${@fmt.money(cart.discount)}">−15,00 €</dd></div>
+                <div><dt>Livraison</dt><dd th:text="${cart.shippingCost.signum() == 0 ? 'Offerte' : @fmt.money(cart.shippingCost)}">5,99 €</dd></div>
+                <div class="total"><dt>Total TTC</dt><dd th:text="${@fmt.money(cart.total)}">155,99 €</dd></div>
+            </dl>
+            <a class="link-quiet center" th:href="@{/cart}">Modifier le panier</a>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

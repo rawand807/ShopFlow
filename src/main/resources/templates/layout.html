@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">ShopFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A44E4'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FFD54A'/%3E%3C/svg%3E">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Aller au contenu</a>
+
+<header class="site-header">
+    <div class="container topbar">
+        <a class="logo" th:href="@{/}" aria-label="ShopFlow, accueil">shop<span>flow</span></a>
+
+        <form class="search" th:action="@{/products}" method="get" role="search">
+            <input type="search" name="q" placeholder="Rechercher une paire, une marque, une catégorie" aria-label="Rechercher"
+                   th:value="${q}">
+            <button type="submit" class="search-btn" aria-label="Lancer la recherche">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </form>
+
+        <nav class="actions" aria-label="Compte">
+            <th:block sec:authorize="!isAuthenticated()">
+                <a class="link" th:href="@{/login}">Se connecter</a>
+                <a class="btn btn-small" th:href="@{/register}">Créer un compte</a>
+            </th:block>
+            <th:block sec:authorize="hasRole('CUSTOMER')">
+                <a class="link" th:href="@{/account}">Mon compte</a>
+            </th:block>
+            <a class="link" sec:authorize="hasRole('SELLER')" th:href="@{/seller}">Espace vendeur</a>
+            <a class="link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Administration</a>
+            <a class="cart-link" th:href="@{/cart}" sec:authorize="!isAuthenticated() or hasRole('CUSTOMER')" aria-label="Panier">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.4" fill="currentColor"/><circle cx="17" cy="19" r="1.4" fill="currentColor"/></svg>
+                <span class="cart-count" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
+            </a>
+            <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="inline">
+                <button type="submit" class="link link-button">Se déconnecter</button>
+            </form>
+        </nav>
+    </div>
+
+    <nav class="container catnav" aria-label="Catégories" th:if="${navCategories != null}">
+        <a th:each="c : ${navCategories}" th:href="@{/products(category=${c.id})}" th:text="${c.name}">Bottes</a>
+        <a class="catnav-sale" th:href="@{/products(promo=true)}">Promotions</a>
+    </nav>
+</header>
+
+<div class="container flashes" th:if="${success != null or error != null}">
+    <div class="flash flash-success" role="status" th:if="${success != null}">
+        <span th:text="${success}">Ajouté au panier.</span>
+        <a th:if="${cartLink != null}" th:href="@{/cart}" class="flash-link">Voir le panier</a>
+    </div>
+    <div class="flash flash-error" role="alert" th:if="${error != null}" th:text="${error}">Erreur</div>
+</div>
+
+<main id="content" th:replace="${content}">
+    <p>Contenu</p>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <a class="logo logo-light" th:href="@{/}">shop<span>flow</span></a>
+            <p class="footer-note">Des chaussures pour chaque pas, de la ville au sentier. Livraison offerte dès 150&nbsp;€ d'achats.</p>
+        </div>
+        <div>
+            <h2 class="footer-title">Acheter</h2>
+            <ul>
+                <li><a th:href="@{/products}">Tout le catalogue</a></li>
+                <li><a th:href="@{/products(promo=true)}">Promotions</a></li>
+                <li><a th:href="@{/products(sort='popular')}">Meilleures ventes</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2 class="footer-title">Mon espace</h2>
+            <ul>
+                <li><a th:href="@{/account/orders}">Suivre une commande</a></li>
+                <li><a th:href="@{/forgot-password}">Mot de passe oublié</a></li>
+                <li><a th:href="@{/register(role='SELLER')}">Vendre sur ShopFlow</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2 class="footer-title">Développeurs</h2>
+            <ul>
+                <li><a th:href="@{/swagger-ui}">Documentation API</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="container footer-bottom">Projet pédagogique ShopFlow – paiement et emails simulés.</div>
+</footer>
+</body>
+</html>

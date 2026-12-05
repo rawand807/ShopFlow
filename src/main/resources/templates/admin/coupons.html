@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Coupons – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Coupons</h1>
+    <nav th:replace="~{fragments/cards :: adminNav('coupons')}"></nav>
+
+    <div class="two-cols two-cols-wide-left">
+        <section class="panel">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Code</th><th>Remise</th><th>Expiration</th><th>Utilisations</th><th>État</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${coupons}">
+                        <td><strong th:text="${c.code}">WELCOME10</strong></td>
+                        <td th:text="${c.type.name() == 'PERCENT' ? c.discountValue.stripTrailingZeros().toPlainString() + ' %' : @fmt.money(c.discountValue)}">10 %</td>
+                        <td th:text="${c.expiryDate != null ? @fmt.date(c.expiryDate) : 'Aucune'}">31/12/2026</td>
+                        <td th:text="${c.usedCount} + (${c.usageLimit > 0} ? ' / ' + ${c.usageLimit} : '')">3 / 100</td>
+                        <td><span class="tag" th:classappend="${c.valid} ? 'tag-ok' : 'tag-danger'" th:text="${c.valid ? 'Valide' : (c.active ? 'Expiré ou épuisé' : 'Désactivé')}">Valide</span></td>
+                        <td class="cell-actions">
+                            <form th:action="@{/admin/coupons/{id}/status(id=${c.id})}" method="post">
+                                <input type="hidden" name="active" th:value="${!c.active}">
+                                <button type="submit" class="link-button" th:text="${c.active ? 'Désactiver' : 'Activer'}">Désactiver</button>
+                            </form>
+                            <form th:action="@{/admin/coupons/{id}/delete(id=${c.id})}" method="post" data-confirm="Supprimer ce coupon ?">
+                                <button type="submit" class="link-button link-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Nouveau coupon</h2>
+            <form th:action="@{/admin/coupons}" th:object="${form}" method="post" class="stack" novalidate>
+                <label class="field">
+                    <span>Code</span>
+                    <input type="text" th:field="*{code}" maxlength="50" required placeholder="PRINTEMPS10">
+                    <small class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Erreur</small>
+                </label>
+                <div class="field-row">
+                    <label class="field">
+                        <span>Type</span>
+                        <select th:field="*{type}">
+                            <option value="">Choisir</option>
+                            <option value="PERCENT">Pourcentage</option>
+                            <option value="FIXED">Montant fixe</option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Erreur</small>
+                    </label>
+                    <label class="field">
+                        <span>Valeur</span>
+                        <input type="number" th:field="*{discountValue}" step="0.01" min="0.01" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}">Erreur</small>
+                    </label>
+                </div>
+                <label class="field">
+                    <span>Expire le (facultatif)</span>
+                    <input type="datetime-local" th:field="*{expiryDate}">
+                </label>
+                <label class="field">
+                    <span>Nombre d'utilisations maximum (0 = illimité)</span>
+                    <input type="number" th:field="*{usageLimit}" min="0">
+                </label>
+                <label class="check"><input type="checkbox" th:field="*{active}"> Actif</label>
+                <button type="submit" class="btn">Créer le coupon</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

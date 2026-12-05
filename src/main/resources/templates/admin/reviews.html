@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Modération des avis – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Modération des avis</h1>
+    <nav th:replace="~{fragments/cards :: adminNav('reviews')}"></nav>
+
+    <div class="empty" th:if="${#lists.isEmpty(result.content)}">
+        <h2>Rien à modérer</h2>
+        <p>Tous les avis ont été traités.</p>
+    </div>
+
+    <ul class="review-queue" th:if="${!#lists.isEmpty(result.content)}">
+        <li class="panel" th:each="r : ${result.content}">
+            <img th:if="${r.productImage != null}" th:src="@{${r.productImage}}" alt="" width="56" height="70">
+            <div>
+                <p>
+                    <a th:href="@{/products/{id}(id=${r.productId})}" th:text="${r.productName}"><strong>Bottes</strong></a>
+                    <span th:replace="~{fragments/cards :: stars(${r.rating})}"></span>
+                </p>
+                <p th:text="${r.comment != null and r.comment != ''} ? ${r.comment} : '(sans commentaire)'">Commentaire</p>
+                <p class="muted small"><span th:text="${r.customerName}">Sarra B.</span> · <span th:text="${@fmt.date(r.createdAt)}">12/03/2026</span></p>
+            </div>
+            <div class="row-actions">
+                <form th:action="@{/admin/reviews/{id}/approve(id=${r.id})}" method="post"><button type="submit" class="btn btn-small">Publier</button></form>
+                <form th:action="@{/admin/reviews/{id}/delete(id=${r.id})}" method="post" data-confirm="Supprimer cet avis ?"><button type="submit" class="btn btn-small btn-ghost btn-danger">Supprimer</button></form>
+            </div>
+        </li>
+    </ul>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

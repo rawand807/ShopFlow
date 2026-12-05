@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="'Commande ' + ${order.orderNumber} + ' – ShopFlow'">Commande – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <a class="back" th:href="@{${backUrl}}">Retour aux commandes</a>
+
+    <header class="order-head">
+        <div>
+            <h1>Commande <span th:text="${order.orderNumber}">ORD-2026-00042</span></h1>
+            <p class="muted">
+                Passée le <span th:text="${@fmt.dateTime(order.orderDate)}">12/03/2026 à 10:30</span>
+                <span th:if="${mode != 'customer'}"> par <strong th:text="${order.customerName}">Sarra Ben Salah</strong> (<span th:text="${order.customerEmail}">email</span>)</span>
+            </p>
+        </div>
+        <span th:replace="~{fragments/cards :: statusBadge(${order.status})}"></span>
+    </header>
+
+    <div th:replace="~{fragments/cards :: stepper(${order})}"></div>
+
+    <div class="cart order-layout">
+        <section class="panel">
+            <h2>Articles</h2>
+            <ul class="mini-lines mini-lines-lg">
+                <li th:each="it : ${order.items}">
+                    <img th:if="${it.image != null}" th:src="@{${it.image}}" alt="" width="64" height="80">
+                    <span>
+                        <a th:href="@{/products/{id}(id=${it.productId})}" th:text="${it.productName}">Bottes longues Aurore</a>
+                        <small class="muted" th:text="${it.variantLabel != null ? it.variantLabel + ' · ' : ''} + ${@fmt.money(it.unitPrice)} + ' × ' + ${it.quantity}">Taille 38 · 89,90 € × 1</small>
+                    </span>
+                    <strong th:text="${@fmt.money(it.lineTotal)}">89,90 €</strong>
+                </li>
+            </ul>
+            <p class="muted small" th:if="${mode == 'seller'}">Seuls vos articles sont affichés pour cette commande.</p>
+        </section>
+
+        <aside class="summary">
+            <h2>Détail</h2>
+            <dl class="totals" th:if="${mode != 'seller'}">
+                <div><dt>Sous-total</dt><dd th:text="${@fmt.money(order.subtotal)}">150,00 €</dd></div>
+                <div class="discount" th:if="${order.discount.signum() > 0}"><dt>Réduction <small th:text="${order.couponCode}">CODE</small></dt><dd th:text="'−' + ${@fmt.money(order.discount)}">−15,00 €</dd></div>
+                <div><dt>Livraison</dt><dd th:text="${order.shippingCost.signum() == 0 ? 'Offerte' : @fmt.money(order.shippingCost)}">5,99 €</dd></div>
+                <div class="total"><dt>Total TTC</dt><dd th:text="${@fmt.money(order.total)}">155,99 €</dd></div>
+            </dl>
+            <p><strong>Livraison à</strong><br><span th:text="${order.shippingAddress}">12 rue des Lilas, 69003 Lyon</span></p>
+            <p class="muted small">Dernier changement : <span th:text="${@fmt.dateTime(order.statusUpdatedAt)}">12/03/2026</span></p>
+
+            <!-- Client -->
+            <th:block th:if="${mode == 'customer'}">
+                <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/account/orders/{id}/pay(id=${order.id})}" method="post">
+                    <button type="submit" class="btn btn-block">Payer <span th:text="${@fmt.money(order.total)}">155,99 €</span> (simulation)</button>
+                </form>
+                <form th:if="${order.cancellable}" th:action="@{/account/orders/{id}/cancel(id=${order.id})}" method="post"
+                      th:attr="data-confirm=${order.status.name() == 'PAID' ? 'Annuler cette commande ? Un remboursement sera simulé.' : 'Annuler cette commande ?'}">
+                    <button type="submit" class="btn btn-ghost btn-danger btn-block">Annuler la commande</button>
+                </form>
+                <p class="muted small" th:if="${!order.cancellable and order.status.name() != 'CANCELLED'}">L'annulation n'est plus possible une fois la commande en préparation.</p>
+            </th:block>
+
+            <!-- Vendeur / admin -->
+            <th:block th:if="${mode != 'customer'}">
+                <p class="muted" th:if="${mode == 'seller' and order.status.name() == 'PENDING'}">En attente du paiement du client.</p>
+                <form th:if="${!#lists.isEmpty(order.allowedNext) and !(mode == 'seller' and order.status.name() == 'PENDING')}"
+                      th:action="@{${statusAction}}" method="post" class="stack">
+                    <label class="field">
+                        <span>Nouveau statut</span>
+                        <select name="status">
+                            <option th:each="s : ${order.allowedNext}" th:value="${s.name()}" th:text="${s.label}"
+                                    th:unless="${mode == 'seller' and (s.name() == 'PAID' or s.name() == 'CANCELLED')}">Expédiée</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-block">Mettre à jour</button>
+                    <p class="muted small">Le client voit le changement dans son espace.</p>
+                </form>
+            </th:block>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

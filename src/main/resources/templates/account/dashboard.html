@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mon compte – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Bonjour <span th:text="${fullName}">Sarra</span></h1>
+    <nav th:replace="~{fragments/cards :: accountNav('home')}"></nav>
+
+    <div class="stats">
+        <div class="stat"><span class="stat-value" th:text="${dash.totalOrders}">7</span><span class="stat-label">commande(s)</span></div>
+        <div class="stat"><span class="stat-value" th:text="${@fmt.money(dash.totalSpent)}">420,00 €</span><span class="stat-label">dépensés (commandes payées)</span></div>
+        <div class="stat" th:classappend="${dash.unreadStatusChanges > 0} ? 'stat-alert'">
+            <span class="stat-value" th:text="${dash.unreadStatusChanges}">2</span>
+            <span class="stat-label">changement(s) de statut à consulter</span>
+        </div>
+    </div>
+
+    <div class="two-cols">
+        <section class="panel">
+            <div class="section-head"><h2>Commandes en cours</h2><a class="link-quiet" th:href="@{/account/orders}">Toutes</a></div>
+            <p class="muted" th:if="${#lists.isEmpty(dash.ongoingOrders)}">Aucune commande en cours.</p>
+            <ul class="rows" th:if="${!#lists.isEmpty(dash.ongoingOrders)}">
+                <li th:each="o : ${dash.ongoingOrders}">
+                    <a th:href="@{/account/orders/{id}(id=${o.id})}">
+                        <span><strong th:text="${o.orderNumber}">ORD-2026-00042</strong>
+                            <small class="muted" th:text="${@fmt.date(o.orderDate)} + ' · ' + ${o.itemCount} + ' article(s)'">12/03/2026</small></span>
+                        <span class="row-end">
+                            <span class="tag tag-new" th:if="${o.statusUnread}">Mis à jour</span>
+                            <span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span>
+                            <strong th:text="${@fmt.money(o.total)}">89,90 €</strong>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel">
+            <div class="section-head"><h2>Mes derniers avis</h2><a class="link-quiet" th:href="@{/account/reviews}">Tous</a></div>
+            <p class="muted" th:if="${#lists.isEmpty(dash.recentReviews)}">Vous n'avez pas encore donné d'avis. Une fois une commande livrée, notez vos paires depuis leur fiche.</p>
+            <ul class="rows" th:if="${!#lists.isEmpty(dash.recentReviews)}">
+                <li th:each="r : ${dash.recentReviews}">
+                    <a th:href="@{/products/{id}(id=${r.productId})}">
+                        <span><strong th:text="${r.productName}">Bottes</strong>
+                            <small class="muted" th:text="${r.approved ? 'Publié' : 'En attente de modération'}">Publié</small></span>
+                        <span th:replace="~{fragments/cards :: stars(${r.rating})}"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Ma boutique – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Ma boutique</h1>
+    <nav th:replace="~{fragments/cards :: sellerNav('profile')}"></nav>
+
+    <div class="narrow-wide">
+        <p class="muted" th:if="${rating != null and rating > 0}">Note moyenne de vos produits : <strong th:text="${@fmt.rating(rating)}">4,5</strong> / 5</p>
+        <form class="panel stack" th:action="@{/seller/profile}" th:object="${form}" method="post" novalidate>
+            <label class="field">
+                <span>Nom de la boutique</span>
+                <input type="text" th:field="*{storeName}" maxlength="120" required>
+                <small class="field-error" th:if="${#fields.hasErrors('storeName')}" th:errors="*{storeName}">Erreur</small>
+            </label>
+            <label class="field">
+                <span>Présentation</span>
+                <textarea th:field="*{description}" rows="4" maxlength="1000"></textarea>
+            </label>
+            <label class="field">
+                <span>Adresse du logo (facultatif)</span>
+                <input type="text" th:field="*{logo}" maxlength="500">
+            </label>
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

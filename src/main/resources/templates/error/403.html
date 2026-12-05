@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Accès refusé – ShopFlow</title></head>
+<body>
+<main id="content" class="container page narrow">
+    <div class="empty">
+        <p class="error-code">403</p>
+        <h1>Accès refusé</h1>
+        <p th:text="${message != null and message != ''} ? ${message} : 'Vous n\'avez pas les droits pour consulter cette page.'">Vous n'avez pas les droits pour consulter cette page.</p>
+        <a class="btn" th:href="@{/}">Retour à l'accueil</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mot de passe oublié – ShopFlow</title></head>
+<body>
+<main id="content" class="container auth">
+    <div class="auth-card">
+        <h1>Mot de passe oublié</h1>
+        <p class="muted">Indiquez votre email : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+        <form th:action="@{/forgot-password}" th:object="${form}" method="post" class="stack" novalidate>
+            <label class="field">
+                <span>Email</span>
+                <input type="email" th:field="*{email}" required autofocus>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erreur</small>
+            </label>
+            <button type="submit" class="btn btn-block">Envoyer le lien</button>
+        </form>
+        <p class="auth-links"><a th:href="@{/login}">Retour à la connexion</a></p>
+    </div>
+</main>
+</body>
+</html>

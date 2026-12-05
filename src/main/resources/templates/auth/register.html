@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Créer un compte – ShopFlow</title></head>
+<body>
+<main id="content" class="container auth">
+    <div class="auth-card auth-card-wide">
+        <h1>Créer un compte</h1>
+
+
+        <form th:action="@{/register}" th:object="${form}" method="post" class="stack register" novalidate
+              th:classappend="${form.role == 'SELLER'} ? 'is-seller'">
+        <div class="flash flash-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">Erreur</span>
+        </div>
+
+            <fieldset class="role-choice">
+                <legend>Je souhaite</legend>
+                <label class="role-option">
+                    <input type="radio" th:field="*{role}" value="CUSTOMER">
+                    <span><strong>Acheter</strong><small>Panier, commandes, avis</small></span>
+                </label>
+                <label class="role-option">
+                    <input type="radio" th:field="*{role}" value="SELLER">
+                    <span><strong>Vendre</strong><small>Boutique, produits, stocks</small></span>
+                </label>
+            </fieldset>
+
+            <div class="field-row">
+                <label class="field">
+                    <span>Prénom</span>
+                    <input type="text" th:field="*{firstName}" autocomplete="given-name" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}">Erreur</small>
+                </label>
+                <label class="field">
+                    <span>Nom</span>
+                    <input type="text" th:field="*{lastName}" autocomplete="family-name" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}">Erreur</small>
+                </label>
+            </div>
+
+            <label class="field">
+                <span>Email</span>
+                <input type="email" th:field="*{email}" autocomplete="email" required>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erreur</small>
+            </label>
+
+            <div class="field-row">
+                <label class="field">
+                    <span>Mot de passe</span>
+                    <input type="password" th:field="*{password}" autocomplete="new-password" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Erreur</small>
+                </label>
+                <label class="field">
+                    <span>Confirmation</span>
+                    <input type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Erreur</small>
+                </label>
+            </div>
+            <p class="muted small">8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
+
+            <div class="seller-fields stack">
+                <label class="field">
+                    <span>Nom de la boutique</span>
+                    <input type="text" th:field="*{storeName}">
+                    <small class="field-error" th:if="${#fields.hasErrors('storeName')}" th:errors="*{storeName}">Erreur</small>
+                </label>
+                <label class="field">
+                    <span>Présentation (facultatif)</span>
+                    <textarea th:field="*{storeDescription}" rows="3"></textarea>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-block">Créer mon compte</button>
+        </form>
+
+        <p class="auth-links"><span>Déjà inscrit ? <a th:href="@{/login}">Se connecter</a></span></p>
+    </div>
+</main>
+</body>
+</html>

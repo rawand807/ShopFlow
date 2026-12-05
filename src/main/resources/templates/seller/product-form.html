@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${product != null ? 'Modifier ' + product.name : 'Nouveau produit'} + ' – ShopFlow'">Produit – ShopFlow</title></head>
+<body>
+<main id="content" class="container page narrow-wide">
+    <a class="back" th:href="@{/seller/products}">Retour aux produits</a>
+    <h1 th:text="${product != null ? 'Modifier le produit' : 'Nouveau produit'}">Nouveau produit</h1>
+
+    <form th:action="${product != null} ? @{/seller/products/{id}(id=${product.id})} : @{/seller/products}"
+          th:object="${form}" method="post" enctype="multipart/form-data" class="product-form" novalidate>
+
+        <div class="flash flash-error" role="alert" th:if="${#fields.hasErrors('*')}">Corrigez les champs signalés ci-dessous.</div>
+
+        <section class="panel stack">
+            <h2>Informations</h2>
+            <label class="field">
+                <span>Nom du produit</span>
+                <input type="text" th:field="*{name}" maxlength="200" required>
+                <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Erreur</small>
+            </label>
+            <label class="field">
+                <span>Description</span>
+                <textarea th:field="*{description}" rows="4" maxlength="2000"></textarea>
+                <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</small>
+            </label>
+            <fieldset class="cat-pick">
+                <legend>Catégories</legend>
+                <div class="cat-pick-grid">
+                    <label class="check" th:each="c : ${categories}">
+                        <input type="checkbox" name="categoryIds" th:value="${c.id}" th:checked="${form.categoryIds != null and #lists.contains(form.categoryIds, c.id)}">
+                        <span th:text="${c.parentName != null ? c.parentName + ' › ' + c.name : c.name}">Bottes › Chelsea boots</span>
+                    </label>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="panel stack">
+            <h2>Prix</h2>
+            <div class="field-row">
+                <label class="field">
+                    <span>Prix normal</span>
+                    <input type="number" th:field="*{price}" step="0.01" min="0.01" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Erreur</small>
+                </label>
+                <label class="field">
+                    <span>Prix promotionnel (facultatif)</span>
+                    <input type="number" th:field="*{promoPrice}" step="0.01" min="0">
+                    <small class="muted">Doit être inférieur au prix normal. Le prix barré et le pourcentage s'affichent automatiquement.</small>
+                </label>
+            </div>
+        </section>
+
+        <section class="panel stack">
+            <h2>Pointures et stock</h2>
+            <p class="muted">Indiquez le nombre de paires par pointure. Laissez vide les pointures que vous ne proposez pas.</p>
+            <div class="size-stock-grid">
+                <label class="size-stock" th:each="row : ${sizeRows}">
+                    <span th:text="${row.size}">38</span>
+                    <input type="number" min="0" th:name="'size_' + ${row.size}" th:value="${row.stock}" th:attr="aria-label='Stock pointure ' + ${row.size}">
+                </label>
+            </div>
+            <label class="field field-narrow" th:if="${product == null or #lists.isEmpty(product.variants)}">
+                <span>Stock global (si aucune pointure n'est renseignée)</span>
+                <input type="number" th:field="*{stock}" min="0">
+            </label>
+            <input type="hidden" th:field="*{stock}" th:if="${product != null and !#lists.isEmpty(product.variants)}">
+        </section>
+
+        <section class="panel stack">
+            <h2>Photos</h2>
+            <div class="preview-strip" th:if="${!#lists.isEmpty(previewImages)}">
+                <img th:each="img : ${previewImages}" th:src="@{${img}}" alt="" width="64" height="80">
+            </div>
+            <label class="field">
+                <span>Adresses des images (une par ligne)</span>
+                <textarea th:field="*{imageUrls}" rows="3" placeholder="/images/catalog/... ou https://..."></textarea>
+            </label>
+            <label class="field">
+                <span>Ou téléverser des fichiers (JPG, PNG, WEBP, 5 Mo max)</span>
+                <input type="file" name="imageFiles" accept="image/*" multiple>
+            </label>
+        </section>
+
+        <section class="panel">
+            <label class="check"><input type="checkbox" th:field="*{active}"> Produit visible dans le catalogue</label>
+        </section>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-lg" th:text="${product != null ? 'Enregistrer' : 'Créer le produit'}">Enregistrer</button>
+            <a class="link-quiet" th:href="@{/seller/products}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

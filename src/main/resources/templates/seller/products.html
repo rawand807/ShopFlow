@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><title>Produits – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Produits</h1>
+    <th:block sec:authorize="hasRole('SELLER')"><nav th:replace="~{fragments/cards :: sellerNav('products')}"></nav></th:block>
+    <th:block sec:authorize="hasRole('ADMIN')"><nav th:replace="~{fragments/cards :: adminNav('products')}"></nav></th:block>
+
+    <div class="toolbar">
+        <form th:action="@{/seller/products}" method="get" class="toolbar-search" role="search">
+            <input type="search" name="q" th:value="${q}" placeholder="Filtrer par nom" aria-label="Filtrer par nom">
+            <button type="submit" class="btn btn-ghost">Filtrer</button>
+        </form>
+        <a class="btn" th:href="@{/seller/products/new}" sec:authorize="hasRole('SELLER')">Ajouter un produit</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Ventes</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${result.content}">
+                <td class="cell-product">
+                    <img th:if="${p.image != null}" th:src="@{${p.image}}" alt="" width="40" height="50">
+                    <span><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Bottes</a><small class="muted" th:text="${p.categoryName}">Bottes longues</small></span>
+                </td>
+                <td>
+                    <span th:text="${@fmt.money(p.effectivePrice)}">89,90 €</span>
+                    <s class="price-old" th:if="${p.onSale}" th:text="${@fmt.money(p.price)}">119,90 €</s>
+                </td>
+                <td><span class="tag" th:classappend="${p.stock == 0} ? 'tag-danger' : (${p.stock < 20} ? 'tag-warn')" th:text="${p.stock}">42</span></td>
+                <td th:text="${p.soldCount}">12</td>
+                <td><span class="tag" th:classappend="${p.active} ? 'tag-ok'" th:text="${p.active ? 'En ligne' : 'Retiré'}">En ligne</span></td>
+                <td class="cell-actions">
+                    <a th:href="@{/seller/products/{id}/edit(id=${p.id})}">Modifier</a>
+                    <form th:action="@{/seller/products/{id}/toggle(id=${p.id})}" method="post"
+                          th:attr="data-confirm=${p.active ? 'Retirer ce produit du catalogue ?' : null}">
+                        <input type="hidden" name="active" th:value="${!p.active}">
+                        <button type="submit" class="link-button" th:classappend="${p.active} ? 'link-danger'" th:text="${p.active ? 'Retirer' : 'Remettre en ligne'}">Retirer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(result.content)}"><td colspan="6" class="muted">Aucun produit.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

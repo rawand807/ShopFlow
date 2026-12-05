@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Nouveau mot de passe – ShopFlow</title></head>
+<body>
+<main id="content" class="container auth">
+    <div class="auth-card">
+        <h1>Nouveau mot de passe</h1>
+
+        <div th:if="${!tokenValid}">
+            <div class="flash flash-error" role="alert">Ce lien est invalide ou a expiré.</div>
+            <p><a class="btn" th:href="@{/forgot-password}">Demander un nouveau lien</a></p>
+        </div>
+
+        <form th:if="${tokenValid}" th:action="@{/reset-password}" th:object="${form}" method="post" class="stack" novalidate>
+            <input type="hidden" th:field="*{token}">
+            <label class="field">
+                <span>Nouveau mot de passe</span>
+                <input type="password" th:field="*{newPassword}" autocomplete="new-password" required autofocus>
+                <small class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}">Erreur</small>
+            </label>
+            <label class="field">
+                <span>Confirmation</span>
+                <input type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Erreur</small>
+            </label>
+            <button type="submit" class="btn btn-block">Enregistrer</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

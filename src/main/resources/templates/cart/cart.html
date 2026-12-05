@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mon panier – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Mon panier</h1>
+
+    <div class="empty" th:if="${#lists.isEmpty(cart.items)}">
+        <h2>Votre panier est vide</h2>
+        <p>Choisissez votre pointure et trouvez la paire qui vous va.</p>
+        <a class="btn" th:href="@{/products}">Voir le catalogue</a>
+    </div>
+
+    <div class="cart" th:if="${!#lists.isEmpty(cart.items)}">
+        <section class="cart-lines" aria-label="Articles">
+            <article class="cart-line" th:each="it : ${cart.items}">
+                <a class="cart-thumb" th:href="@{/products/{id}(id=${it.productId})}">
+                    <img th:if="${it.image != null}" th:src="@{${it.image}}" alt="" width="88" height="110">
+                    <img th:if="${it.image == null}" th:src="@{/images/placeholder.svg}" alt="" width="88" height="110">
+                </a>
+                <div class="cart-info">
+                    <h2><a th:href="@{/products/{id}(id=${it.productId})}" th:text="${it.productName}">Bottes longues Aurore</a></h2>
+                    <p class="muted" th:if="${it.variantLabel != null}" th:text="${it.variantLabel}">Taille 38</p>
+                    <p class="stock-note out" th:if="${!it.enoughStock}" th:text="${it.availableStock == 0 ? 'Cette pointure est épuisée.' : 'Il ne reste que ' + it.availableStock + ' paire(s).'}">Stock</p>
+                    <form th:action="@{/cart/items/{id}/remove(id=${it.id})}" method="post">
+                        <button type="submit" class="link-button link-quiet">Retirer</button>
+                    </form>
+                </div>
+                <form class="qty-form" th:action="@{/cart/items/{id}/quantity(id=${it.id})}" method="post">
+                    <label class="qty qty-compact">
+                        <span class="sr-only">Quantité</span>
+                        <input type="number" name="quantity" th:value="${it.quantity}" min="0" max="10" data-autosubmit>
+                    </label>
+                    <noscript><button type="submit" class="btn btn-small">OK</button></noscript>
+                </form>
+                <div class="cart-price">
+                    <strong th:text="${@fmt.money(it.lineTotal)}">89,90 €</strong>
+                    <small class="muted" th:if="${it.quantity > 1}" th:text="${@fmt.money(it.unitPrice)} + ' l\'unité'">45 € l'unité</small>
+                    <s class="price-old" th:if="${it.originalUnitPrice.compareTo(it.unitPrice) > 0}" th:text="${@fmt.money(it.originalUnitPrice)}">119 €</s>
+                </div>
+            </article>
+        </section>
+
+        <aside class="summary" aria-label="Récapitulatif">
+            <h2>Récapitulatif</h2>
+
+            <form class="coupon" th:if="${cart.couponCode == null}" th:action="@{/cart/coupon}" method="post">
+                <label class="field">
+                    <span>Code promo</span>
+                    <div class="inline-field">
+                        <input type="text" name="code" placeholder="WELCOME10" autocomplete="off" required>
+                        <button type="submit" class="btn btn-ghost">Appliquer</button>
+                    </div>
+                </label>
+            </form>
+            <form class="coupon-applied" th:if="${cart.couponCode != null}" th:action="@{/cart/coupon/remove}" method="post">
+                <span>Code <strong th:text="${cart.couponCode}">WELCOME10</strong> appliqué</span>
+                <button type="submit" class="link-button link-quiet">Retirer</button>
+            </form>
+
+            <dl class="totals">
+                <div><dt>Sous-total</dt><dd th:text="${@fmt.money(cart.subtotal)}">150,00 €</dd></div>
+                <div class="discount" th:if="${cart.discount.signum() > 0}"><dt>Réduction</dt><dd th:text="'−' + ${@fmt.money(cart.discount)}">−15,00 €</dd></div>
+                <div><dt>Livraison</dt><dd th:text="${cart.shippingCost.signum() == 0 ? 'Offerte' : @fmt.money(cart.shippingCost)}">5,99 €</dd></div>
+                <div class="total"><dt>Total TTC</dt><dd th:text="${@fmt.money(cart.total)}">155,99 €</dd></div>
+            </dl>
+
+            <p class="shipping-hint" th:if="${cart.remainingForFreeShipping.signum() > 0}">
+                Plus que <strong th:text="${@fmt.money(cart.remainingForFreeShipping)}">30 €</strong> pour la livraison offerte.
+            </p>
+
+            <a class="btn btn-block btn-lg" th:href="@{/checkout}" th:if="${cart.allInStock}">Commander</a>
+            <p class="stock-note out" th:if="${!cart.allInStock}">Ajustez les articles en rupture pour continuer.</p>
+            <a class="link-quiet center" th:href="@{/products}">Continuer mes achats</a>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

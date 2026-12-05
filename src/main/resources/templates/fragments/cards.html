@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Carte produit : <div th:replace="~{fragments/cards :: productCard(${p})}"></div> -->
+<article class="card" th:fragment="productCard(p)">
+    <a class="card-media" th:href="@{/products/{id}(id=${p.id})}" th:attr="aria-label=${p.name}">
+        <img th:if="${p.image != null}" th:src="@{${p.image}}" th:alt="${p.name}" loading="lazy" width="260" height="325">
+        <img th:if="${p.image == null}" th:src="@{/images/placeholder.svg}" alt="" loading="lazy" width="260" height="325">
+        <span class="badge-sale" th:if="${p.onSale}" th:text="'-' + ${p.discountPercent} + '%'">-20%</span>
+        <span class="badge-out" th:unless="${p.inStock}">Épuisé</span>
+    </a>
+    <div class="card-body">
+        <h3 class="card-title"><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Bottes longues Aurore</a></h3>
+        <p class="card-cat" th:text="${p.categoryName}">Bottes longues</p>
+        <div class="card-foot">
+            <span class="price-tag" th:text="${@fmt.money(p.effectivePrice)}">89,90 €</span>
+            <s class="price-old" th:if="${p.onSale}" th:text="${@fmt.money(p.price)}">119,90 €</s>
+            <span class="card-rating" th:if="${p.reviewCount > 0}" th:attr="aria-label=${p.averageRating} + ' sur 5'">
+                <span class="star on">★</span><span th:text="${@fmt.rating(p.averageRating)}">4,5</span>
+            </span>
+        </div>
+    </div>
+</article>
+
+<!-- Etoiles : <span th:replace="~{fragments/cards :: stars(${4.5})}"></span> -->
+<span class="stars" th:fragment="stars(value)" th:attr="aria-label=${value} + ' sur 5'">
+    <span th:each="i : ${#numbers.sequence(1, 5)}" class="star" th:classappend="${value >= i - 0.25} ? 'on'" aria-hidden="true">★</span>
+</span>
+
+<!-- Badge de statut de commande -->
+<span th:fragment="statusBadge(status)" class="status" th:classappend="${@fmt.statusClass(status)}" th:text="${status.label}">Payée</span>
+
+<!-- Frise de suivi d'une commande -->
+<div th:fragment="stepper(order)">
+    <ol class="stepper" th:if="${order.status.name() != 'CANCELLED'}" aria-label="Suivi de la commande">
+        <li th:each="s : ${@fmt.steps()}"
+            th:classappend="${s.ordinal() < order.status.ordinal()} ? 'done' : (${s == order.status} ? 'current')">
+            <span class="dot"></span><span class="step-label" th:text="${s.label}">Payée</span>
+        </li>
+    </ol>
+    <p class="cancelled-note" th:if="${order.status.name() == 'CANCELLED'}">
+        Commande annulée<span th:if="${order.refunded}"> · remboursement simulé de <strong th:text="${@fmt.money(order.total)}">89,90 €</strong></span>.
+    </p>
+</div>
+
+<!-- Pagination : (resultat de page, debut d'URL se terminant par "page=") -->
+<nav th:fragment="pagination(result, pageUrl)" class="pagination" aria-label="Pagination" th:if="${result.totalPages > 1}">
+    <a th:if="${!result.first}" class="page-link" th:href="@{${pageUrl + (result.page - 1)}}" rel="prev">Précédent</a>
+    <a th:if="${result.page > 2}" class="page-link" th:href="@{${pageUrl + 0}}">1</a>
+    <span th:if="${result.page > 3}" class="page-gap">…</span>
+    <th:block th:each="n : ${@fmt.window(result.page, result.totalPages)}">
+        <span th:if="${n == result.page}" class="page-link current" aria-current="page" th:text="${n + 1}">1</span>
+        <a th:unless="${n == result.page}" class="page-link" th:href="@{${pageUrl + n}}" th:text="${n + 1}">2</a>
+    </th:block>
+    <span th:if="${result.page < result.totalPages - 4}" class="page-gap">…</span>
+    <a th:if="${result.page < result.totalPages - 3}" class="page-link" th:href="@{${pageUrl + (result.totalPages - 1)}}" th:text="${result.totalPages}">9</a>
+    <a th:if="${!result.last}" class="page-link" th:href="@{${pageUrl + (result.page + 1)}}" rel="next">Suivant</a>
+</nav>
+
+<!-- Sous-navigation des espaces (active : cle de l'onglet courant) -->
+<nav th:fragment="accountNav(active)" class="subnav" aria-label="Mon espace">
+    <a th:href="@{/account}" th:classappend="${active == 'home'} ? 'active'">Vue d'ensemble</a>
+    <a th:href="@{/account/orders}" th:classappend="${active == 'orders'} ? 'active'">Mes commandes</a>
+    <a th:href="@{/account/addresses}" th:classappend="${active == 'addresses'} ? 'active'">Mes adresses</a>
+    <a th:href="@{/account/reviews}" th:classappend="${active == 'reviews'} ? 'active'">Mes avis</a>
+</nav>
+
+<nav th:fragment="sellerNav(active)" class="subnav" aria-label="Espace vendeur">
+    <a th:href="@{/seller}" th:classappend="${active == 'home'} ? 'active'" sec:authorize="hasRole('SELLER')">Tableau de bord</a>
+    <a th:href="@{/seller/products}" th:classappend="${active == 'products'} ? 'active'">Produits</a>
+    <a th:href="@{/seller/orders}" th:classappend="${active == 'orders'} ? 'active'" sec:authorize="hasRole('SELLER')">Commandes reçues</a>
+    <a th:href="@{/seller/profile}" th:classappend="${active == 'profile'} ? 'active'" sec:authorize="hasRole('SELLER')">Ma boutique</a>
+</nav>
+
+<nav th:fragment="adminNav(active)" class="subnav" aria-label="Administration">
+    <a th:href="@{/admin}" th:classappend="${active == 'home'} ? 'active'">Tableau de bord</a>
+    <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">Commandes</a>
+    <a th:href="@{/seller/products}" th:classappend="${active == 'products'} ? 'active'">Produits</a>
+    <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'">Catégories</a>
+    <a th:href="@{/admin/coupons}" th:classappend="${active == 'coupons'} ? 'active'">Coupons</a>
+    <a th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'active'">Avis</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Utilisateurs</a>
+</nav>
+
+</body>
+</html>

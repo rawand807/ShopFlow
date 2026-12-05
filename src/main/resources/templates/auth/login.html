@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Connexion – ShopFlow</title></head>
+<body>
+<main id="content" class="container auth">
+    <div class="auth-card">
+        <h1>Connexion</h1>
+        <p class="muted">Retrouvez votre panier, vos commandes et vos adresses.</p>
+
+        <div class="flash flash-error" role="alert" th:if="${param.error}">Email ou mot de passe incorrect.</div>
+        <div class="flash flash-error" role="alert" th:if="${param.disabled}">Ce compte a été désactivé. Contactez l'administrateur.</div>
+        <div class="flash flash-success" role="status" th:if="${param.logout}">Vous êtes déconnecté.</div>
+
+        <form th:action="@{/login}" method="post" class="stack">
+            <label class="field">
+                <span>Email</span>
+                <input type="email" name="username" autocomplete="username" required autofocus>
+            </label>
+            <label class="field">
+                <span>Mot de passe</span>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="btn btn-block">Se connecter</button>
+        </form>
+
+        <p class="auth-links">
+            <a th:href="@{/forgot-password}">Mot de passe oublié ?</a>
+            <span>Nouveau ici ? <a th:href="@{/register}">Créer un compte</a></span>
+        </p>
+
+        <details class="demo-accounts">
+            <summary>Comptes de démonstration</summary>
+            <table class="table table-compact">
+                <tr><th>Client</th><td>customer@shopflow.com</td><td>Customer@123</td></tr>
+                <tr><th>Vendeur</th><td>seller@shopflow.com</td><td>Seller@123</td></tr>
+                <tr><th>Admin</th><td>admin@shopflow.com</td><td>Admin@123</td></tr>
+            </table>
+        </details>
+    </div>
+</main>
+</body>
+</html>

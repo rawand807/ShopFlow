@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Page introuvable – ShopFlow</title></head>
+<body>
+<main id="content" class="container page narrow">
+    <div class="empty">
+        <p class="error-code">404</p>
+        <h1>Page introuvable</h1>
+        <p th:text="${message != null and message != ''} ? ${message} : 'Cette page n\'existe pas ou a été déplacée.'">Cette page n'existe pas ou a été déplacée.</p>
+        <a class="btn" th:href="@{/}">Retour à l'accueil</a>
+    </div>
+</main>
+</body>
+</html>

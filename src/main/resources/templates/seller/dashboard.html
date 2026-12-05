@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Espace vendeur – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1 th:text="${dash.storeName}">Maison Verdier</h1>
+    <nav th:replace="~{fragments/cards :: sellerNav('home')}"></nav>
+
+    <div class="stats">
+        <div class="stat"><span class="stat-value" th:text="${@fmt.money(dash.totalRevenue)}">4 820,00 €</span><span class="stat-label">revenus (commandes payées)</span></div>
+        <div class="stat" th:classappend="${dash.ordersToProcess > 0} ? 'stat-alert'">
+            <span class="stat-value" th:text="${dash.ordersToProcess}">3</span>
+            <span class="stat-label">commande(s) à préparer ou expédier</span>
+        </div>
+        <div class="stat"><span class="stat-value" th:text="${dash.totalProducts}">108</span><span class="stat-label">produit(s) au catalogue</span></div>
+    </div>
+
+    <div class="two-cols">
+        <section class="panel">
+            <div class="section-head"><h2>Dernières commandes</h2><a class="link-quiet" th:href="@{/seller/orders}">Toutes</a></div>
+            <p class="muted" th:if="${#lists.isEmpty(dash.recentOrders)}">Aucune commande reçue.</p>
+            <ul class="rows" th:if="${!#lists.isEmpty(dash.recentOrders)}">
+                <li th:each="o : ${dash.recentOrders}">
+                    <a th:href="@{/seller/orders/{id}(id=${o.id})}">
+                        <span><strong th:text="${o.orderNumber}">ORD-2026-00042</strong>
+                            <small class="muted" th:text="${o.customerName} + ' · ' + ${@fmt.date(o.orderDate)}">Sarra B.</small></span>
+                        <span class="row-end"><span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel">
+            <div class="section-head"><h2>Stock faible</h2><small class="muted" th:text="'moins de ' + ${dash.lowStockThreshold} + ' paires'">moins de 20 paires</small></div>
+            <p class="muted" th:if="${#lists.isEmpty(dash.lowStockProducts)}">Tous vos produits sont bien approvisionnés.</p>
+            <ul class="rows" th:if="${!#lists.isEmpty(dash.lowStockProducts)}">
+                <li th:each="p : ${dash.lowStockProducts}">
+                    <a th:href="@{/seller/products/{id}/edit(id=${p.id})}">
+                        <span><strong th:text="${p.name}">Bottes</strong></span>
+                        <span class="tag" th:classappend="${p.stock == 0} ? 'tag-danger' : 'tag-warn'" th:text="${p.stock == 0 ? 'Épuisé' : p.stock + ' restant(s)'}">3 restants</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

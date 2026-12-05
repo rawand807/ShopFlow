@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mes commandes – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Mes commandes</h1>
+    <nav th:replace="~{fragments/cards :: accountNav('orders')}"></nav>
+
+    <div class="empty" th:if="${#lists.isEmpty(result.content)}">
+        <h2>Aucune commande pour le moment</h2>
+        <p>Vos achats apparaîtront ici avec leur suivi.</p>
+        <a class="btn" th:href="@{/products}">Voir le catalogue</a>
+    </div>
+
+    <ul class="order-cards" th:if="${!#lists.isEmpty(result.content)}">
+        <li class="panel" th:each="o : ${result.content}">
+            <a class="order-card" th:href="@{/account/orders/{id}(id=${o.id})}">
+                <div class="order-card-head">
+                    <strong th:text="${o.orderNumber}">ORD-2026-00042</strong>
+                    <span class="tag tag-new" th:if="${o.statusUnread}">Mis à jour</span>
+                    <span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span>
+                </div>
+                <div class="order-card-thumbs">
+                    <img th:each="it, st : ${o.items}" th:if="${st.index < 4 and it.image != null}" th:src="@{${it.image}}" alt="" width="44" height="55">
+                </div>
+                <div class="order-card-foot">
+                    <span class="muted" th:text="${@fmt.date(o.orderDate)} + ' · ' + ${o.itemCount} + ' article(s)'">12/03/2026 · 2 articles</span>
+                    <strong th:text="${@fmt.money(o.total)}">89,90 €</strong>
+                </div>
+            </a>
+        </li>
+    </ul>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

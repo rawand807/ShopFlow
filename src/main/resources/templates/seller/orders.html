@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Commandes reçues – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Commandes reçues</h1>
+    <nav th:replace="~{fragments/cards :: sellerNav('orders')}"></nav>
+
+    <div class="filter-tabs" role="tablist">
+        <a th:href="@{/seller/orders(filter='all')}" th:classappend="${filter == 'all'} ? 'active'">Toutes</a>
+        <a th:href="@{/seller/orders(filter='todo')}" th:classappend="${filter == 'todo'} ? 'active'">À traiter</a>
+        <a th:href="@{/seller/orders(filter='shipped')}" th:classappend="${filter == 'shipped'} ? 'active'">Expédiées</a>
+        <a th:href="@{/seller/orders(filter='done')}" th:classappend="${filter == 'done'} ? 'active'">Livrées</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Commande</th><th>Client</th><th>Date</th><th>Articles</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${result.content}">
+                <td><strong th:text="${o.orderNumber}">ORD-2026-00042</strong></td>
+                <td th:text="${o.customerName}">Sarra B.</td>
+                <td th:text="${@fmt.date(o.orderDate)}">12/03/2026</td>
+                <td th:text="${o.itemCount}">2</td>
+                <td><span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span></td>
+                <td class="cell-actions"><a th:href="@{/seller/orders/{id}(id=${o.id})}">Ouvrir</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(result.content)}"><td colspan="6" class="muted">Aucune commande dans cette catégorie.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

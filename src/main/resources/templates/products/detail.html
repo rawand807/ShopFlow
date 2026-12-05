@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><title th:text="${product.name} + ' – ShopFlow'">Produit – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a th:href="@{/}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <th:block th:if="${!#lists.isEmpty(product.categories)}">
+            <a th:href="@{/products(category=${product.categories[0].id})}" th:text="${product.categories[0].name}">Bottes</a>
+            <span aria-hidden="true">/</span>
+        </th:block>
+        <span th:text="${product.name}">Bottes longues Aurore</span>
+    </nav>
+
+    <article class="product">
+        <div class="gallery" data-gallery>
+            <div class="gallery-main">
+                <img th:if="${!#lists.isEmpty(product.images)}" id="gallery-main" th:src="@{${product.images[0]}}" th:alt="${product.name}" width="520" height="650">
+                <img th:if="${#lists.isEmpty(product.images)}" th:src="@{/images/placeholder.svg}" alt="" width="520" height="650">
+                <span class="badge-sale" th:if="${product.onSale}" th:text="'-' + ${product.discountPercent} + '%'">-20%</span>
+            </div>
+            <div class="gallery-thumbs" th:if="${#lists.size(product.images) > 1}">
+                <button type="button" class="thumb" th:each="img, st : ${product.images}" th:attr="data-src=@{${img}}, aria-label='Photo ' + ${st.count}">
+                    <img th:src="@{${img}}" alt="" width="72" height="90">
+                </button>
+            </div>
+        </div>
+
+        <div class="product-info">
+            <h1 th:text="${product.name}">Bottes longues Aurore</h1>
+
+            <p class="product-meta">
+                <a class="rating-link" href="#avis" th:if="${product.reviewCount > 0}">
+                    <span th:replace="~{fragments/cards :: stars(${product.averageRating})}"></span>
+                    <span><span th:text="${@fmt.rating(product.averageRating)}">4,5</span> · <span th:text="${product.reviewCount}">3</span> avis</span>
+                </a>
+                <span class="muted" th:if="${product.reviewCount == 0}">Pas encore d'avis</span>
+                <span class="muted">Vendu par <strong th:text="${product.sellerName}">Maison Verdier</strong></span>
+            </p>
+
+            <p class="product-price">
+                <span class="price-tag price-tag-lg" th:text="${@fmt.money(product.effectivePrice)}">89,90 €</span>
+                <s class="price-old" th:if="${product.onSale}" th:text="${@fmt.money(product.price)}">119,90 €</s>
+                <span class="save" th:if="${product.onSale}" th:text="'Vous économisez ' + ${@fmt.money(product.price.subtract(product.promoPrice))}">Vous économisez 30 €</span>
+            </p>
+
+            <p class="stock-note out" th:if="${!product.inStock}">Ce modèle est actuellement épuisé.</p>
+
+            <form class="buy" th:action="@{/cart/add}" method="post" th:if="${product.inStock}" sec:authorize="hasRole('CUSTOMER')">
+                <input type="hidden" name="productId" th:value="${product.id}">
+
+                <fieldset class="sizes" th:if="${!#lists.isEmpty(product.variants)}">
+                    <legend>Pointure</legend>
+                    <div class="size-grid size-grid-lg">
+                        <label class="size" th:each="v : ${product.variants}" th:classappend="${!v.available} ? 'is-out'">
+                            <input type="radio" name="variantId" th:value="${v.id}" th:disabled="${!v.available}" th:attr="data-stock=${v.stock}" required>
+                            <span th:text="${v.value}">42</span>
+                        </label>
+                    </div>
+                    <p class="size-hint" data-size-hint aria-live="polite">Les pointures barrées sont épuisées.</p>
+                </fieldset>
+
+                <div class="buy-row">
+                    <label class="qty">
+                        <span>Quantité</span>
+                        <input type="number" name="quantity" value="1" min="1" max="10">
+                    </label>
+                    <button type="submit" class="btn btn-lg">Ajouter au panier</button>
+                </div>
+            </form>
+
+            <div class="buy-guest" th:if="${product.inStock}" sec:authorize="!isAuthenticated()">
+                <a class="btn btn-lg" th:href="@{/login}">Se connecter pour acheter</a>
+                <p class="muted">Pas encore de compte ? <a th:href="@{/register}">Inscrivez-vous en une minute</a>.</p>
+            </div>
+            <p class="muted" th:if="${product.inStock}" sec:authorize="hasAnyRole('SELLER','ADMIN')">Les comptes vendeur et administrateur ne passent pas de commandes.</p>
+
+            <section class="product-desc">
+                <h2>Description</h2>
+                <p th:text="${product.description}">Description du produit.</p>
+            </section>
+        </div>
+    </article>
+
+    <section class="reviews" id="avis" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Avis clients</h2>
+
+        <div class="reviews-grid">
+            <div>
+                <p class="muted" th:if="${#lists.isEmpty(product.reviews)}">Aucun avis publié pour le moment.</p>
+                <ul class="review-list" th:if="${!#lists.isEmpty(product.reviews)}">
+                    <li th:each="r : ${product.reviews}">
+                        <div class="review-head">
+                            <span th:replace="~{fragments/cards :: stars(${r.rating})}"></span>
+                            <strong th:text="${r.customerName}">Sarra B.</strong>
+                            <span class="muted" th:text="${@fmt.date(r.createdAt)}">12/03/2026</span>
+                        </div>
+                        <p th:text="${r.comment}">Très confortables.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="review-form" th:if="${canReview}">
+                <h3>Donner votre avis</h3>
+                <form th:action="@{/products/{id}/reviews(id=${product.id})}" method="post">
+                    <fieldset class="rate">
+                        <legend>Votre note</legend>
+                        <div class="rate-stars">
+                            <th:block th:each="n : ${#numbers.sequence(5, 1, -1)}">
+                                <input type="radio" name="rating" th:id="'rate' + ${n}" th:value="${n}" required>
+                                <label th:for="'rate' + ${n}" th:attr="title=${n} + ' sur 5'">★</label>
+                            </th:block>
+                        </div>
+                    </fieldset>
+                    <label class="field">
+                        <span>Commentaire</span>
+                        <textarea name="comment" rows="4" maxlength="1500" placeholder="Confort, pointure, qualité…"></textarea>
+                    </label>
+                    <button type="submit" class="btn">Publier mon avis</button>
+                    <p class="muted small">Votre avis apparaîtra après modération.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!#lists.isEmpty(related)}" aria-labelledby="related-title">
+        <div class="section-head"><h2 id="related-title">Dans la même catégorie</h2></div>
+        <div class="grid">
+            <th:block th:each="p : ${related}"><div th:replace="~{fragments/cards :: productCard(${p})}"></div></th:block>
+        </div>
+    </section>
+</main>
+</body>
+</html>

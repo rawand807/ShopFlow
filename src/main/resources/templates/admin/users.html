@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Utilisateurs – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Utilisateurs</h1>
+    <nav th:replace="~{fragments/cards :: adminNav('users')}"></nav>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${result.content}">
+                <td>
+                    <strong th:text="${u.fullName}">Sarra Ben Salah</strong>
+                    <small class="muted" th:if="${u.storeName != null}" th:text="${u.storeName}">Boutique</small>
+                </td>
+                <td th:text="${u.email}">email</td>
+                <td><span class="tag" th:text="${u.role}">CUSTOMER</span></td>
+                <td th:text="${@fmt.date(u.createdAt)}">12/03/2026</td>
+                <td><span class="tag" th:classappend="${u.active} ? 'tag-ok' : 'tag-danger'" th:text="${u.active ? 'Actif' : 'Désactivé'}">Actif</span></td>
+                <td class="cell-actions">
+                    <form th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post"
+                          th:attr="data-confirm=${u.active ? 'Désactiver ce compte ? L\'utilisateur ne pourra plus se connecter.' : null}">
+                        <input type="hidden" name="active" th:value="${!u.active}">
+                        <button type="submit" class="link-button" th:classappend="${u.active} ? 'link-danger'" th:text="${u.active ? 'Désactiver' : 'Réactiver'}">Désactiver</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>

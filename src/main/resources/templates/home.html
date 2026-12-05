@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>ShopFlow – Chaussures pour tous les pas</title></head>
+<body>
+<main id="content">
+
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <h1>Quelle est<br>votre pointure&nbsp;?</h1>
+                <p class="hero-lead">Choisissez-la, on ne vous montre que les modèles encore disponibles dans votre taille.</p>
+
+                <nav class="ruler" aria-label="Choisir une pointure">
+                    <a th:each="s : ${#numbers.sequence(35, 46)}" class="tick" th:href="@{/products(size=${s})}">
+                        <span class="tick-num" th:text="${s}">42</span>
+                    </a>
+                </nav>
+
+                <p class="hero-links">
+                    <a class="btn" th:href="@{/products}">Voir tout le catalogue</a>
+                    <a class="link-quiet" th:href="@{/products(promo=true)}">Les promotions du moment</a>
+                </p>
+            </div>
+
+            <div class="hero-shelf" aria-hidden="true" th:if="${#lists.size(bestSellers) >= 3}">
+                <a class="shelf-item" th:each="p, st : ${bestSellers}" th:if="${st.index < 3}" th:href="@{/products/{id}(id=${p.id})}" tabindex="-1">
+                    <img th:src="@{${p.image}}" alt="" width="220" height="275">
+                    <span class="price-tag" th:text="${@fmt.money(p.effectivePrice)}">89,90 €</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section container" aria-labelledby="families">
+        <div class="section-head">
+            <h2 id="families">Par famille</h2>
+            <a class="link-quiet" th:href="@{/products}">Tout le catalogue</a>
+        </div>
+        <div class="tiles">
+            <a class="tile" th:each="t : ${tiles}" th:href="@{/products(category=${t.category.id})}">
+                <img th:if="${t.image != null}" th:src="@{${t.image}}" alt="" loading="lazy" width="200" height="250">
+                <span class="tile-name" th:text="${t.category.name}">Bottes &amp; bottines</span>
+                <span class="tile-count" th:text="${#lists.size(t.category.children)} + ' types'">5 types</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="section container" aria-labelledby="promos" th:if="${!#lists.isEmpty(promos)}">
+        <div class="section-head">
+            <h2 id="promos">Les promos du moment</h2>
+            <a class="link-quiet" th:href="@{/products(promo=true)}">Toutes les promotions</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="p : ${promos}"><div th:replace="~{fragments/cards :: productCard(${p})}"></div></th:block>
+        </div>
+    </section>
+
+    <section class="section container" aria-labelledby="best">
+        <div class="section-head">
+            <h2 id="best">Les plus vendues</h2>
+            <a class="link-quiet" th:href="@{/products(sort='popular')}">Voir le classement</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="p : ${bestSellers}"><div th:replace="~{fragments/cards :: productCard(${p})}"></div></th:block>
+        </div>
+    </section>
+
+    <section class="section container" aria-labelledby="new">
+        <div class="section-head">
+            <h2 id="new">Nouveautés</h2>
+            <a class="link-quiet" th:href="@{/products(sort='newest')}">Toutes les nouveautés</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="p : ${newArrivals}"><div th:replace="~{fragments/cards :: productCard(${p})}"></div></th:block>
+        </div>
+    </section>
+
+    <section class="seller-band">
+        <div class="container seller-band-inner">
+            <div>
+                <h2>Vous vendez des chaussures&nbsp;?</h2>
+                <p>Ouvrez votre boutique sur ShopFlow : fiches produit par pointure, stock par taille et suivi des commandes.</p>
+            </div>
+            <a class="btn btn-sun" th:href="@{/register(role='SELLER')}">Ouvrir ma boutique</a>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

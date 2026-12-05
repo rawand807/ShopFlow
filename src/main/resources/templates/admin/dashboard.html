@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Administration – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Administration</h1>
+    <nav th:replace="~{fragments/cards :: adminNav('home')}"></nav>
+
+    <div class="stats stats-4">
+        <div class="stat"><span class="stat-value" th:text="${@fmt.money(dash.totalRevenue)}">18 420,00 €</span><span class="stat-label">chiffre d'affaires</span></div>
+        <div class="stat"><span class="stat-value" th:text="${dash.totalOrders}">47</span><span class="stat-label">commande(s)</span></div>
+        <div class="stat"><span class="stat-value" th:text="${dash.activeProducts}">324</span><span class="stat-label">produit(s) en ligne</span></div>
+        <div class="stat"><span class="stat-value" th:text="${dash.totalUsers}">10</span><span class="stat-label">utilisateur(s)</span></div>
+    </div>
+
+    <div class="alert-line" th:if="${dash.pendingReviews > 0}">
+        <strong th:text="${dash.pendingReviews}">4</strong> avis attendent votre modération.
+        <a th:href="@{/admin/reviews}">Les examiner</a>
+    </div>
+
+    <div class="two-cols">
+        <section class="panel">
+            <h2>Top produits</h2>
+            <p class="muted" th:if="${#lists.isEmpty(dash.topProducts)}">Pas encore de ventes.</p>
+            <ol class="ranking">
+                <li th:each="t : ${dash.topProducts}">
+                    <img th:if="${t.image != null}" th:src="@{${t.image}}" alt="" width="40" height="50">
+                    <a th:href="@{/products/{id}(id=${t.productId})}" th:text="${t.name}">Bottes</a>
+                    <strong th:text="${t.unitsSold} + ' vendu(s)'">12 vendus</strong>
+                </li>
+            </ol>
+        </section>
+        <section class="panel">
+            <h2>Top vendeurs</h2>
+            <p class="muted" th:if="${#lists.isEmpty(dash.topSellers)}">Pas encore de ventes.</p>
+            <ol class="ranking">
+                <li th:each="s : ${dash.topSellers}">
+                    <span class="avatar" th:text="${@fmt.initials(s.storeName)}">MV</span>
+                    <span th:text="${s.storeName}">Maison Verdier</span>
+                    <strong th:text="${@fmt.money(s.revenue)}">4 820 €</strong>
+                </li>
+            </ol>
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2>Commandes par statut</h2>
+        <ul class="status-bars">
+            <li th:each="e : ${dash.ordersByStatus}">
+                <span class="status-bar-label" th:text="${e.key}">PAID</span>
+                <span class="status-bar"><span class="status-bar-fill" th:style="'width:' + ${dash.totalOrders > 0 ? (e.value * 100 / dash.totalOrders) : 0} + '%'"></span></span>
+                <strong th:text="${e.value}">8</strong>
+            </li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <div class="section-head"><h2>Commandes récentes</h2><a class="link-quiet" th:href="@{/admin/orders}">Toutes</a></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Commande</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${dash.recentOrders}">
+                    <td><strong th:text="${o.orderNumber}">ORD-2026-00042</strong></td>
+                    <td th:text="${o.customerName}">Sarra</td>
+                    <td th:text="${@fmt.date(o.orderDate)}">12/03/2026</td>
+                    <td th:text="${@fmt.money(o.total)}">89,90 €</td>
+                    <td><span th:replace="~{fragments/cards :: statusBadge(${o.status})}"></span></td>
+                    <td class="cell-actions"><a th:href="@{/admin/orders/{id}(id=${o.id})}">Ouvrir</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

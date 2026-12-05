@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Commande confirmée – ShopFlow</title></head>
+<body>
+<main id="content" class="container page narrow">
+    <ol class="steps" aria-label="Étapes de la commande">
+        <li class="done">Panier</li>
+        <li class="done">Livraison et paiement</li>
+        <li class="current" aria-current="step">Confirmation</li>
+    </ol>
+
+    <div class="confirm">
+        <h1>Merci, votre commande est enregistrée</h1>
+        <p class="confirm-number">N° <strong th:text="${order.orderNumber}">ORD-2026-00042</strong></p>
+        <p th:if="${order.status.name() == 'PAID'}">Paiement simulé reçu. Le vendeur prépare votre colis.</p>
+        <p th:if="${order.status.name() == 'PENDING'}">Votre commande attend son paiement. Vous pouvez la régler depuis votre espace.</p>
+
+        <div th:replace="~{fragments/cards :: stepper(${order})}"></div>
+
+        <ul class="mini-lines panel">
+            <li th:each="it : ${order.items}">
+                <img th:if="${it.image != null}" th:src="@{${it.image}}" alt="" width="44" height="55">
+                <span>
+                    <span th:text="${it.productName}">Bottes longues Aurore</span>
+                    <small class="muted" th:text="${it.variantLabel != null ? it.variantLabel + ' · ' : ''} + '× ' + ${it.quantity}">Taille 38 · × 1</small>
+                </span>
+                <strong th:text="${@fmt.money(it.lineTotal)}">89,90 €</strong>
+            </li>
+            <li class="mini-total"><span>Total TTC</span><strong th:text="${@fmt.money(order.total)}">155,99 €</strong></li>
+        </ul>
+        <p class="muted">Livraison à : <span th:text="${order.shippingAddress}">12 rue des Lilas, 69003 Lyon</span></p>
+
+        <p class="confirm-actions">
+            <a class="btn" th:href="@{/account/orders/{id}(id=${order.id})}">Suivre ma commande</a>
+            <a class="btn btn-ghost" th:href="@{/products}">Continuer mes achats</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

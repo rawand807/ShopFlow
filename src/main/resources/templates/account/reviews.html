@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Mes avis – ShopFlow</title></head>
+<body>
+<main id="content" class="container page">
+    <h1>Mes avis</h1>
+    <nav th:replace="~{fragments/cards :: accountNav('reviews')}"></nav>
+
+    <div class="empty" th:if="${#lists.isEmpty(result.content)}">
+        <h2>Vous n'avez pas encore donné d'avis</h2>
+        <p>Dès qu'une commande est livrée, vous pouvez noter ses articles depuis leur fiche produit.</p>
+        <a class="btn" th:href="@{/account/orders}">Voir mes commandes</a>
+    </div>
+
+    <ul class="rows panel" th:if="${!#lists.isEmpty(result.content)}">
+        <li th:each="r : ${result.content}">
+            <a class="review-row" th:href="@{/products/{id}(id=${r.productId})}">
+                <img th:if="${r.productImage != null}" th:src="@{${r.productImage}}" alt="" width="48" height="60">
+                <span>
+                    <strong th:text="${r.productName}">Bottes</strong>
+                    <span th:replace="~{fragments/cards :: stars(${r.rating})}"></span>
+                    <small class="muted" th:text="${r.comment}">Commentaire</small>
+                </span>
+                <span class="tag" th:classappend="${r.approved} ? 'tag-ok'" th:text="${r.approved ? 'Publié' : 'En modération'}">Publié</span>
+            </a>
+        </li>
+    </ul>
+    <div th:replace="~{fragments/cards :: pagination(${result}, ${pageUrl})}"></div>
+</main>
+</body>
+</html>
